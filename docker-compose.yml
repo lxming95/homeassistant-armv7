@@ -1,6 +1,6 @@
 services:
   homeassistant:
-    image: myrepo.local:5000/homeassistant-armv7-lean:2026.7.1
+    image: ghcr.io/lxming95/ha-armv7:2026.7.2-runtime-armv7
     container_name: homeassistant
     restart: unless-stopped
     network_mode: host
