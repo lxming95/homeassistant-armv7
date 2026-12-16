@@ -14,7 +14,7 @@ SHELL ["/bin/sh", "-lc"]
 
 ARG PYTHON_VERSION=3.14.2
 ARG PYTHON_BUILD_JOBS=1
-ARG HA_VERSION=2026.7.1
+ARG HA_VERSION=2026.7.2
 
 ENV CARGO_BUILD_JOBS=1 \
     PIP_DISABLE_PIP_VERSION_CHECK=1 \
@@ -197,7 +197,7 @@ RUN python3 -m pip install --no-cache-dir --no-compile \
       "ibeacon-ble==1.2.0" \
       "aiofiles==25.1.0"
 
-# Versions observed during Home Assistant 2026.7.1 startup on this config.
+# Versions observed during Home Assistant 2026.7.2 startup on this config.
 RUN python3 -m pip install --no-cache-dir --no-compile \
       "icmplib==3.0.4" \
       "wakeonlan==3.3.0" \
@@ -213,7 +213,7 @@ FROM ${BASE_IMAGE} AS runtime
 
 SHELL ["/bin/sh", "-lc"]
 
-ARG HA_VERSION=2026.7.1
+ARG HA_VERSION=2026.7.2
 
 ENV PATH=/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin \
     LANG=C.UTF-8 \
@@ -333,7 +333,7 @@ ENTRYPOINT ["/init"]
 
 FROM runtime AS full
 
-ARG HA_VERSION=2026.7.1
+ARG HA_VERSION=2026.7.2
 
 ENV CARGO_BUILD_JOBS=1
 
@@ -365,18 +365,9 @@ RUN apk add --no-cache --virtual .build-deps \
       openjpeg-dev \
       tiff-dev \
       libwebp-dev \
-      gfortran \
       patchelf \
-      openblas-dev \
-      lapack-dev \
       libjpeg-turbo-dev \
       postgresql-dev && \
-    apk add --no-cache \
-      --repository https://dl-cdn.alpinelinux.org/alpine/edge/main \
-      --repository https://dl-cdn.alpinelinux.org/alpine/edge/community \
-      --upgrade \
-      ffmpeg \
-      ffmpeg-dev && \
     rm -rf /root/.cache /tmp/* /var/cache/apk/*
 
 LABEL io.hass.version="${HA_VERSION}-full" \
