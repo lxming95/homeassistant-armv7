@@ -257,11 +257,14 @@ RUN apk add --no-cache \
       tzdata \
       xz-libs \
       zlib && \
+    # ffmpeg on edge needs libxml2.so.16, while the v3.22 bind-libs pulled in
+    # above needs libxml2.so.2. apk cannot hold two sonames of the same package,
+    # so upgrade libxml2 AND bind-libs together from edge to unify on so.16.
     apk add --no-cache \
       --repository https://dl-cdn.alpinelinux.org/alpine/edge/main \
       --repository https://dl-cdn.alpinelinux.org/alpine/edge/community \
       --upgrade \
-      ffmpeg
+      ffmpeg libxml2 bind-libs
 
 COPY --from=builder /usr/local /usr/local
 
