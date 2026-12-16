@@ -53,7 +53,6 @@ RUN apk add --no-cache --virtual .build-deps \
       patchelf \
       openblas-dev \
       lapack-dev \
-      ffmpeg-dev \
       libjpeg-turbo-dev \
       postgresql-dev
 
@@ -89,13 +88,18 @@ RUN python3 -m pip install --no-cache-dir --no-compile \
     python3 -m pip install --no-cache-dir --no-compile --no-build-isolation \
       "numpy==2.3.2"
 
-# PyAV 17 needs newer FFmpeg than Alpine 3.22 ships.
+# PyAV 17.0.1 was released 2025-04 and is built/tested against FFmpeg <= 8.1.
+# Pin ffmpeg8 (8.1.x) rather than the unversioned "ffmpeg" package: edge has
+# rolled "ffmpeg" to 9.1, which breaks the av C-extension build. Use the
+# versioned ffmpeg8-dev so pkg-config sees the 8.1 headers PyAV expects.
+# ffmpeg8 on edge needs libxml2.so.16 while v3.22 bind-libs needs libxml2.so.2;
+# apk cannot hold two sonames of one package, so upgrade libxml2 AND bind-libs
+# together from edge to unify on so.16.
 RUN apk add --no-cache \
       --repository https://dl-cdn.alpinelinux.org/alpine/edge/main \
       --repository https://dl-cdn.alpinelinux.org/alpine/edge/community \
       --upgrade \
-      ffmpeg \
-      ffmpeg-dev && \
+      ffmpeg8 ffmpeg8-dev libxml2 bind-libs && \
     python3 -m pip install --no-cache-dir --no-compile --no-build-isolation \
       "PyTurboJPEG==1.8.3" \
       "av==17.0.1"
@@ -257,14 +261,16 @@ RUN apk add --no-cache \
       tzdata \
       xz-libs \
       zlib && \
-    # ffmpeg on edge needs libxml2.so.16, while the v3.22 bind-libs pulled in
+    # ffmpeg8 on edge needs libxml2.so.16, while the v3.22 bind-libs pulled in
     # above needs libxml2.so.2. apk cannot hold two sonames of the same package,
     # so upgrade libxml2 AND bind-libs together from edge to unify on so.16.
+    # Keep ffmpeg8 here (not "ffmpeg"/9.1) so the libav*.so version matches the
+    # one av was compiled against in the builder stage.
     apk add --no-cache \
       --repository https://dl-cdn.alpinelinux.org/alpine/edge/main \
       --repository https://dl-cdn.alpinelinux.org/alpine/edge/community \
       --upgrade \
-      ffmpeg libxml2 bind-libs
+      ffmpeg8 libxml2 bind-libs
 
 COPY --from=builder /usr/local /usr/local
 
