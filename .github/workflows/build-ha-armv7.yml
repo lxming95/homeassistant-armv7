@@ -12,13 +12,13 @@ on:
         required: false
         default: 'default_config androidtv_remote backup cast co2signal dlna_dmr dlna_dms duckdns forecast_solar hue ipp met mobile_app modbus nest onvif openuv radio_browser samsungtv shelly sun tuya upnp wiz zha'
       build_target:
-        description: '构建目标：full（内置编译工具） 或 runtime（不内置）'
+        description: '构建目标：runtime（小镜像，推荐） 或 full（内置编译工具，约 1.7GB）'
         required: true
-        default: 'full'
+        default: 'runtime'
         type: choice
         options:
-          - full
           - runtime
+          - full
       push_to_registry:
         description: '是否推送到 ghcr.io（需正确配置权限）'
         required: true
